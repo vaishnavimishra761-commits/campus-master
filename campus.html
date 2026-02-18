@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Master - Ultimate Edition</title>
+    <style>
+        /* --- Aesthetic CSS Framework --- */
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body {
+            margin: 0; font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh; display: flex; justify-content: center; align-items: center; color: #2d3436;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px);
+            border-radius: 25px; padding: 25px; width: 95%; max-width: 900px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); border: 1px solid #fff;
+            text-align: center; display: none; margin: 20px 0; max-height: 90vh; overflow-y: auto;
+        }
+        .active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        input, select {
+            width: 100%; padding: 10px; margin: 5px 0; border-radius: 8px;
+            border: 1px solid #dfe6e9; background: rgba(255,255,255,0.9); font-size: 0.9rem;
+        }
+        .btn-prime {
+            width: 100%; padding: 12px; border-radius: 10px; border: none;
+            background: #2d3436; color: white; cursor: pointer; font-weight: 600; margin-top: 10px;
+        }
+        .btn-prime:hover { background: #000; transform: translateY(-1px); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.75rem; background: white; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 10px; border: 1px solid #eee; text-align: left; }
+        th { background: #f1f2f6; text-transform: uppercase; font-size: 0.65rem; }
+        .row-img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; }
+
+        .icon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; }
+        .icon-box {
+            background: white; padding: 20px; border-radius: 20px; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03); border: 1px solid transparent;
+        }
+        .icon-box:hover { border-color: #2d3436; background: #f9f9f9; transform: translateY(-3px); }
+        
+        /* Profile Styling */
+        .profile-header { position: relative; display: inline-block; margin-bottom: 20px; }
+        .profile-pic-main { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 5px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .info-display { text-align: left; background: #f8f9fa; padding: 15px; border-radius: 12px; margin-top: 10px; font-size: 0.9rem; line-height: 1.6; }
+        
+        /* Scanner Visuals */
+        .scanner-container { width: 100%; max-width: 300px; height: 300px; border: 4px solid #2d3436; margin: 20px auto; position: relative; border-radius: 20px; overflow: hidden; background: #000; }
+        .scan-line { width: 100%; height: 3px; background: #00ff00; position: absolute; box-shadow: 0 0 15px #00ff00; animation: scanMove 2s infinite linear; }
+        @keyframes scanMove { 0% { top: 0; } 100% { top: 100%; } }
+    </style>
+</head>
+<body>
+
+    <div id="page-welcome" class="glass-card active">
+        <span style="letter-spacing: 5px; color: #b2bec3;">SECURE CAMPUS</span>
+        <h1 style="font-size: 3.5rem; margin: 10px 0;">MASTER</h1>
+        <div style="font-size: 4rem; margin: 20px;">???</div>
+        <button class="btn-prime" onclick="showPage('page-choice')">LAUNCH SYSTEM ?</button>
+    </div>
+
+    <div id="page-choice" class="glass-card">
+        <h2>Identify Portal</h2>
+        <div class="icon-grid">
+            <div class="icon-box" onclick="initAuth('student')">??<br>Student</div>
+            <div class="icon-box" onclick="initAuth('guard')">???<br>Guard</div>
+            <div class="icon-box" onclick="initAuth('admin')" style="grid-column: span 2;">??<br>Admin Control</div>
+        </div>
+    </div>
+
+    <div id="page-auth" class="glass-card">
+        <h2 id="auth-title">Login</h2>
+        <div id="login-form">
+            <label id="label-id" style="font-size: 0.7rem; display:block; text-align:left;">ID</label>
+            <input type="text" id="login-id">
+            <label id="label-pass" style="font-size: 0.7rem; display:block; text-align:left;">Password</label>
+            <input type="password" id="login-pass">
+            <button class="btn-prime" onclick="handleLogin()">LOGIN ?</button>
+            <p>Registration? <span style="color:blue; cursor:pointer" onclick="toggleAuth(false)">Sign Up</span></p>
+        </div>
+        <div id="signup-form" style="display: none; text-align: left;">
+            <input type="text" id="reg-name" placeholder="Full Name">
+            <input type="text" id="reg-id" placeholder="ID (Roll/UID/Email)">
+            <input type="number" id="reg-phone" placeholder="Phone No.">
+            <input type="text" id="reg-dob" placeholder="DOB (DD-MM-YYYY)">
+            <input type="text" id="reg-pic" placeholder="Profile Pic URL">
+            <button class="btn-prime" onclick="handleSignup()">CREATE ACCOUNT</button>
+            <p style="text-align: center;"><span style="color:blue; cursor:pointer" onclick="toggleAuth(true)">Back</span></p>
+        </div>
+        <button class="btn-prime" style="background:#b2bec3" onclick="showPage('page-choice')">BACK</button>
+    </div>
+
+    <div id="page-dash-admin" class="glass-card">
+        <h2>??? Admin Panel</h2>
+        <div class="icon-grid">
+            <div class="icon-box" onclick="showProfile('admin')">??<br>Profile</div>
+            <div class="icon-box" onclick="showAdminStudentPanel()">??<br>Students</div>
+            <div class="icon-box" onclick="showAdminGuardPanel()">???<br>Guards</div>
+            <div class="icon-box" onclick="showLateRecords()">?<br>Records</div>
+        </div>
+        <button class="btn-prime" style="background:#fab1a0" onclick="logout()">LOGOUT</button>
+    </div>
+
+    <div id="page-profile" class="glass-card">
+        <div class="profile-header">
+            <img id="profile-img-view" src="" class="profile-pic-main">
+        </div>
+        <h2 id="p-display-name">User Profile</h2>
+        
+        <div id="profile-info-content" class="info-display">
+            </div>
+
+        <div style="margin-top:20px; text-align:left;">
+            <label style="font-size:0.75rem; font-weight:bold;">Update Profile Picture URL:</label>
+            <input type="text" id="p-pic-input" placeholder="Paste Image Link Here">
+        </div>
+        
+        <button class="btn-prime" onclick="updateProfile()">?? SAVE CHANGES</button>
+        <button class="btn-prime" style="background:#b2bec3" onclick="returnToDash()">BACK TO DASHBOARD</button>
+    </div>
+
+    <div id="page-scanner" class="glass-card">
+        <h2>??? Guard Scanner</h2>
+        <p>Align Student QR Code within the frame</p>
+        <div class="scanner-container">
+            <div class="scan-line"></div>
+            <div style="color:white; position:absolute; bottom:20px; width:100%; text-align:center; font-size:0.7rem; opacity:0.5;">SEARCHING FOR QR...</div>
+        </div>
+        <button class="btn-prime" onclick="simulateScan()">CAPTURE & RECORD</button>
+        <button class="btn-prime" style="background:#b2bec3" onclick="showPage('page-dash-guard')">CANCEL</button>
+    </div>
+
+    <div id="page-admin-students" class="glass-card">
+        <h3>?? Student Management</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="text" id="adm-s-name" placeholder="Name"><input type="text" id="adm-s-roll" placeholder="Roll No">
+            <input type="text" id="adm-s-phone" placeholder="Phone"><input type="text" id="adm-s-father" placeholder="Father's Name">
+            <input type="text" id="adm-s-dob" placeholder="DOB"><input type="text" id="adm-s-pic" placeholder="Pic URL">
+            <select id="adm-s-course"><option>B.Tech</option><option>BBA</option><option>BCA</option><option>Diploma</option></select>
+            <select id="adm-s-year"><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option></select>
+        </div>
+        <button id="btn-adm-s-save" class="btn-prime" onclick="adminAddStudent()">? Save Student</button>
+        <table id="table-students"><thead><tr><th>Pic</th><th>Name</th><th>Roll</th><th>Course</th><th>Action</th></tr></thead><tbody></tbody></table>
+        <button class="btn-prime" style="background:#b2bec3" onclick="showPage('page-dash-admin')">BACK</button>
+    </div>
+
+    <div id="page-admin-guards" class="glass-card">
+        <h3>??? Guard Management</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="text" id="adm-g-name" placeholder="Name"><input type="text" id="adm-g-phone" placeholder="Phone">
+            <input type="text" id="adm-g-uid" placeholder="UID"><input type="text" id="adm-g-dob" placeholder="DOB">
+            <input type="text" id="adm-g-pic" placeholder="Pic URL">
+        </div>
+        <button id="btn-adm-g-save" class="btn-prime" onclick="adminAddGuard()">? Save Guard</button>
+        <table id="table-guards"><thead><tr><th>Pic</th><th>Name</th><th>UID</th><th>Action</th></tr></thead><tbody></tbody></table>
+        <button class="btn-prime" style="background:#b2bec3" onclick="showPage('page-dash-admin')">BACK</button>
+    </div>
+
+    <div id="page-admin-late" class="glass-card">
+        <h3>? Attendance Records</h3>
+        <table id="table-late"><thead><tr><th>Day/Date</th><th>Time</th><th>Student</th><th>Guard</th><th>Remarks</th><th>Actions</th></tr></thead><tbody></tbody></table>
+        <button class="btn-prime" style="background:#b2bec3" onclick="showPage('page-dash-admin')">BACK</button>
+    </div>
+
+    <div id="page-dash-student" class="glass-card"><h2>?? Student</h2><div class="icon-grid"><div class="icon-box" onclick="showProfile('student')">?? Profile</div><div class="icon-box" onclick="startDynamicQR()">?? QR Code</div></div><button class="btn-prime" onclick="logout()">LOGOUT</button></div>
+    <div id="page-dash-guard" class="glass-card"><h2>??? Guard</h2><div class="icon-grid"><div class="icon-box" onclick="showProfile('guard')">?? Profile</div><div class="icon-box" onclick="showPage('page-scanner')">?? Scanner</div></div><button class="btn-prime" onclick="logout()">LOGOUT</button></div>
+    <div id="page-qr" class="glass-card"><h2>QR Access</h2><div id="qr-output"></div><span id="qr-timer">60s</span><button class="btn-prime" onclick="showPage('page-dash-student')">CLOSE</button></div>
+
+    <script>
+        let currentRole = ''; let currentUser = null; let sEditIdx = -1; let gEditIdx = -1; let qrInterval;
+        let db = JSON.parse(localStorage.getItem('campusDB')) || { admins: [], whitelistedStudents: [], whitelistedGuards: [], lateLogs: [] };
+
+        function saveDB() { localStorage.setItem('campusDB', JSON.stringify(db)); }
+        function showPage(id) { document.querySelectorAll('.glass-card').forEach(c => c.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+        function initAuth(role) {
+            currentRole = role; showPage('page-auth');
+            document.getElementById('label-id').innerText = (role === 'student') ? "Roll No" : (role === 'guard' ? "UID" : "Email");
+            document.getElementById('label-pass').innerText = (role === 'guard') ? "Phone" : "DOB";
+        }
+        function toggleAuth(isLogin) { document.getElementById('login-form').style.display = isLogin ? 'block' : 'none'; document.getElementById('signup-form').style.display = isLogin ? 'none' : 'block'; }
+        
+        function handleSignup() {
+            const data = { name: document.getElementById('reg-name').value, id: document.getElementById('reg-id').value, phone: document.getElementById('reg-phone').value, dob: document.getElementById('reg-dob').value, pic: document.getElementById('reg-pic').value };
+            if(currentRole === 'admin') db.admins.push(data);
+            else if(currentRole === 'student' && !db.whitelistedStudents.find(s => s.roll === data.id)) return alert("NOT IN RECORDS");
+            else if(currentRole === 'guard' && !db.whitelistedGuards.find(g => g.uid === data.id)) return alert("NOT IN RECORDS");
+            saveDB(); toggleAuth(true);
+        }
+
+        function handleLogin() {
+            const id = document.getElementById('login-id').value, pass = document.getElementById('login-pass').value;
+            if(currentRole === 'admin') currentUser = db.admins.find(a => a.id === id && a.dob === pass);
+            else if(currentRole === 'student') currentUser = db.whitelistedStudents.find(s => s.roll === id && s.dob === pass);
+            else currentUser = db.whitelistedGuards.find(g => g.uid === id && g.phone === pass);
+            if(currentUser) { currentUser.role = currentRole; showPage('page-dash-' + currentRole); } else alert("Login Failed");
+        }
+
+        // --- ENHANCED PROFILE SYSTEM ---
+        function showProfile(role) {
+            document.getElementById('profile-img-view').src = currentUser.pic || 'https://via.placeholder.com/150';
+            document.getElementById('p-display-name').innerText = currentUser.name;
+            document.getElementById('p-pic-input').value = currentUser.pic;
+
+            let infoHtml = "";
+            if(role === 'student') {
+                infoHtml = `
+                    <p><b>Roll Number:</b> ${currentUser.roll}</p>
+                    <p><b>Course:</b> ${currentUser.course}</p>
+                    <p><b>Year:</b> ${currentUser.year}</p>
+                    <p><b>Father's Name:</b> ${currentUser.father}</p>
+                    <p><b>Date of Birth:</b> ${currentUser.dob}</p>
+                    <p><b>Phone:</b> ${currentUser.phone}</p>
+                `;
+            } else if(role === 'guard') {
+                infoHtml = `
+                    <p><b>Unique ID:</b> ${currentUser.uid}</p>
+                    <p><b>Phone:</b> ${currentUser.phone}</p>
+                    <p><b>Date of Birth:</b> ${currentUser.dob}</p>
+                `;
+            } else {
+                infoHtml = `
+                    <p><b>Admin Email:</b> ${currentUser.id}</p>
+                    <p><b>Phone:</b> ${currentUser.phone}</p>
+                    <p><b>System Rank:</b> Master Admin</p>
+                `;
+            }
+            document.getElementById('profile-info-content').innerHTML = infoHtml;
+            showPage('page-profile');
+        }
+
+        function updateProfile() {
+            currentUser.pic = document.getElementById('p-pic-input').value;
+            saveDB();
+            alert("Profile Saved!");
+            returnToDash();
+        }
+
+        // --- SCAN & QR ---
+        function startDynamicQR() {
+            showPage('page-qr');
+            let t = 60;
+            const timer = document.getElementById('qr-timer');
+            const gen = () => { document.getElementById('qr-output').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(JSON.stringify(currentUser))}">`; };
+            gen();
+            if(qrInterval) clearInterval(qrInterval);
+            qrInterval = setInterval(() => { t--; timer.innerText = t+"s"; if(t<=0){ clearInterval(qrInterval); document.getElementById('qr-output').innerHTML="Expired"; } }, 1000);
+        }
+
+        function simulateScan() {
+            if(db.whitelistedStudents.length === 0) return alert("Empty Records");
+            const s = db.whitelistedStudents[0];
+            const now = new Date();
+            db.lateLogs.push({ day: now.toLocaleString('en-us', {weekday:'long'}), date: now.toLocaleDateString(), time: now.toLocaleTimeString(), studentName: s.name, roll: s.roll, guardName: currentUser.name, guardUID: currentUser.uid, remark: "" });
+            saveDB(); alert("Record Sent to Admin!"); showPage('page-dash-guard');
+        }
+
+        // --- ADMIN PANELS ---
+        function updateTables() {
+            document.querySelector('#table-late tbody').innerHTML = db.lateLogs.map((l, i) => `<tr><td>${l.day}<br>${l.date}</td><td>${l.time}</td><td>${l.studentName} (${l.roll})</td><td>${l.guardName}</td><td><input value="${l.remark}" onchange="db.lateLogs[${i}].remark=this.value;saveDB()"></td><td><span onclick="db.lateLogs.splice(${i},1);saveDB();updateTables()">???</span></td></tr>`).join('');
+            document.querySelector('#table-students tbody').innerHTML = db.whitelistedStudents.map((s, i) => `<tr><td><img src="${s.pic}" class="row-img"></td><td>${s.name}</td><td>${s.roll}</td><td>${s.course}</td><td><span onclick="editS(${i})">??</span> <span onclick="db.whitelistedStudents.splice(${i},1);saveDB();updateTables()">???</span></td></tr>`).join('');
+            document.querySelector('#table-guards tbody').innerHTML = db.whitelistedGuards.map((g, i) => `<tr><td><img src="${g.pic}" class="row-img"></td><td>${g.name}</td><td>${g.uid}</td><td><span onclick="editG(${i})">??</span> <span onclick="db.whitelistedGuards.splice(${i},1);saveDB();updateTables()">???</span></td></tr>`).join('');
+        }
+
+        function adminAddStudent() {
+            const s = { pic: document.getElementById('adm-s-pic').value, name: document.getElementById('adm-s-name').value, roll: document.getElementById('adm-s-roll').value, phone: document.getElementById('adm-s-phone').value, father: document.getElementById('adm-s-father').value, dob: document.getElementById('adm-s-dob').value, course: document.getElementById('adm-s-course').value, year: document.getElementById('adm-s-year').value };
+            if(sEditIdx > -1) db.whitelistedStudents[sEditIdx] = s; else db.whitelistedStudents.push(s);
+            sEditIdx = -1; saveDB(); updateTables();
+        }
+
+        function adminAddGuard() {
+            const g = { pic: document.getElementById('adm-g-pic').value, name: document.getElementById('adm-g-name').value, phone: document.getElementById('adm-g-phone').value, uid: document.getElementById('adm-g-uid').value, dob: document.getElementById('adm-g-dob').value };
+            if(gEditIdx > -1) db.whitelistedGuards[gEditIdx] = g; else db.whitelistedGuards.push(g);
+            gEditIdx = -1; saveDB(); updateTables();
+        }
+
+        function editS(i) { const s = db.whitelistedStudents[i]; sEditIdx = i; document.getElementById('adm-s-name').value = s.name; document.getElementById('adm-s-roll').value = s.roll; showPage('page-admin-students'); }
+        function editG(i) { const g = db.whitelistedGuards[i]; gEditIdx = i; document.getElementById('adm-g-name').value = g.name; document.getElementById('adm-g-uid').value = g.uid; showPage('page-admin-guards'); }
+
+        function showAdminStudentPanel() { updateTables(); showPage('page-admin-students'); }
+        function showAdminGuardPanel() { updateTables(); showPage('page-admin-guards'); }
+        function showLateRecords() { updateTables(); showPage('page-admin-late'); }
+        function returnToDash() { showPage('page-dash-' + currentUser.role); }
+        function logout() { currentUser = null; showPage('page-welcome'); }
+    </script>
+</body>
+</html>
